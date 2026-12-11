@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import mekanism.api.annotations.NothingNullByDefault;
+import mekanism.api.math.MathUtils;
 import mekanism.api.recipes.MekanismRecipeSerializers;
 import mekanism.api.recipes.SawmillRecipe;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
@@ -162,6 +163,23 @@ public class BasicSawmillRecipe extends SawmillRecipe {
                 }
             }
             return ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack batchSecondaryOutput(int operations) {
+            if (secondaryOutput.isEmpty() || secondaryChance == 0) {
+                return ItemStack.EMPTY;
+            } else if (secondaryChance == 1) {
+                return secondaryOutput.copyWithCount(secondaryOutput.getCount() * operations);
+            }
+            double mean = secondaryChance * operations;
+            if (mean <= 16 || (1 - secondaryChance) * operations <= 16) {
+                return ChanceOutput.super.batchSecondaryOutput(operations);
+            }
+            double standardDeviation = Math.sqrt(mean * (1 - secondaryChance));
+            operations = MathUtils
+                    .clampToInt(Math.clamp(mean + RANDOM.nextGaussian() * standardDeviation, 0, operations));
+            return secondaryOutput.copyWithCount(secondaryOutput.getCount() * operations);
         }
     }
 }

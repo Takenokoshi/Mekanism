@@ -113,19 +113,9 @@ public class OutputHelper {
             @Override
             public void handleOutput(ChanceOutput toOutput, int operations) {
                 OutputHelper.handleOutput(mainSlot, toOutput.getMainOutput(), operations);
-                ItemStack secondaryOutput = toOutput.getMaxSecondaryOutput();
+                ItemStack secondaryOutput = toOutput.batchSecondaryOutput(operations);
                 if (!secondaryOutput.isEmpty()) {
-                    int scaledAmount = 0;
-                    for (int i = 0; i < operations; i++) {
-                        //Note: We know this should fit as we calculated how many operations can be performed based on the maximum amount of the secondary output
-                        ItemStack nextOutput = toOutput.nextSecondaryOutput();
-                        scaledAmount += nextOutput.getCount();
-                    }
-                    //If we produced a secondary output for our operations, validate that we could add it
-                    if (scaledAmount > 0) {
-                        //Note: We know this shouldn't overflow, as we clamped the operations based on usage in calculateOperationsCanSupport
-                        OutputHelper.handleOutput(secondarySlot, secondaryOutput.copyWithCount(scaledAmount), 1);
-                    }
+                    OutputHelper.handleOutput(secondarySlot, secondaryOutput, 1);
                 }
             }
 

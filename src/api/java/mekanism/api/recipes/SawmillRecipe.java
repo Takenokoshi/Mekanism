@@ -141,5 +141,20 @@ public abstract class SawmillRecipe extends MekanismRecipe<SingleRecipeInput> im
          * @implNote return a new copy or ItemStack.EMPTY
          */
         ItemStack nextSecondaryOutput();
+
+        default ItemStack batchSecondaryOutput(int operations) {
+            ItemStack secondaryOutput = getMaxSecondaryOutput();
+            if (secondaryOutput.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            int scaledAmount = 0;
+            for (int i = 0; i < operations; i++) {
+                // Note: We know this should fit as we calculated how many operations can be
+                // performed based on the maximum amount of the secondary output
+                ItemStack nextOutput = nextSecondaryOutput();
+                scaledAmount += nextOutput.getCount();
+            }
+            return scaledAmount > 0 ? secondaryOutput.copyWithCount(scaledAmount) : ItemStack.EMPTY;
+        }
     }
 }
